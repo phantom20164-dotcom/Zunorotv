@@ -1,1 +1,1 @@
-const CACHE='zunoro-shell-v6';
+const CACHE='zunoro-shell-v7';
