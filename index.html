@@ -1,151 +1,220 @@
-<!doctype html>
-<html lang="hi">
+
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
 <title>ZUNORO</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font:15px system-ui;padding:66px 0 70px}
-header,nav{position:fixed;left:0;right:0;background:#070707;z-index:5;display:flex}
-header{top:0;padding:10px;gap:8px;border-bottom:1px solid #4b3908}
-nav{bottom:0;border-top:1px solid #4b3908}
-button,input,select{font:inherit;color:#fff;background:#181818;border:0;border-radius:20px;padding:10px 14px}
-nav button{flex:1;background:none;font-size:12px;padding:14px 2px}
-.on,b.z{color:#ffd21f}b.z{font-size:28px}
-input{flex:1;min-width:0}
-.card{margin-bottom:18px}.card img{width:100%;aspect-ratio:16/9;object-fit:cover}
-.card p,.pad{margin:8px 12px}small{color:#999}
-.row{display:flex;gap:8px;overflow-x:auto;padding:8px}.row button{white-space:nowrap}
-#watch{position:fixed;inset:0;background:#000;z-index:10;overflow:auto;display:none}
-iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
-#watch.full iframe{position:fixed;inset:0;height:100%;z-index:12}
-#exit{display:none;position:fixed;top:30px;right:10px;z-index:13}
-#watch.full #exit{display:block}
-.short{height:calc(100vh - 136px);scroll-snap-align:start;position:relative}
-.short iframe{height:100%;aspect-ratio:auto;pointer-events:none}
-.short div{position:absolute;inset:0;display:flex;align-items:flex-end;padding:16px;text-shadow:0 1px 4px #000}
-#feed.shorts{height:calc(100vh - 136px);overflow-y:auto;scroll-snap-type:y mandatory}
+:root{--gold:#ffd21c;--bg:#050505;--panel:#151515;--muted:#999}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif;padding-bottom:82px}
+button,input{font:inherit}
+button{cursor:pointer}
+.header{position:sticky;top:0;z-index:20;background:#050505;border-bottom:1px solid #554411}
+.top{height:76px;display:flex;align-items:center;gap:10px;padding:10px 14px}
+.logo{font-size:27px;font-weight:900;color:var(--gold);white-space:nowrap}
+.search{height:46px;flex:1;min-width:0;border:1px solid #705719;border-radius:30px;background:#151515;display:flex;align-items:center;padding:0 12px;gap:8px}
+.search input{width:100%;min-width:0;background:none;border:0;outline:0;color:white;font-size:15px}
+.icon{background:none;border:0;color:white;font-size:25px;padding:5px}
+#bell{color:var(--gold)}
+.categories{display:flex;gap:24px;overflow-x:auto;white-space:nowrap;padding:13px 16px;scrollbar-width:none}
+.categories::-webkit-scrollbar{display:none}
+.cat{border:0;background:none;color:#aaa;padding:5px 0}
+.cat.active{color:var(--gold);border-bottom:3px solid var(--gold)}
+main{padding:0 14px;max-width:1100px;margin:auto}
+.screen{display:none;padding:15px 0 30px;min-height:70vh}
+.screen.active{display:block}
+.heading{display:flex;justify-content:space-between;align-items:center;margin:24px 0 13px}
+.heading h2{font-size:22px;margin:0}
+.heading small{color:var(--gold)}
+.horizontal{display:flex;gap:12px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+.poster{min-width:155px;width:155px;background:#141414;border:1px solid #554411;border-radius:17px;overflow:hidden}
+.poster-art{height:190px;padding:12px;display:flex;align-items:flex-end;background:linear-gradient(145deg,#08735d,#09251d,#101010)}
+.poster-art img{width:100%;height:100%;object-fit:cover}
+.poster h3{font-size:15px;margin:10px}
+.poster p{font-size:12px;color:#aaa;margin:0 10px 12px}
+.feed{display:grid;grid-template-columns:1fr;gap:18px}
+.video-card{background:#111;border-radius:13px;overflow:hidden;border:1px solid #252525}
+.thumb{width:100%;aspect-ratio:16/9;object-fit:cover;background:#151515;display:block}
+.video-info{padding:11px}
+.video-info h3{font-size:16px;margin:0 0 7px}
+.video-info p{color:#999;font-size:12px;margin:0 0 10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.small-btn{background:#252525;color:white;border:0;border-radius:20px;padding:8px 12px}
+.gold-btn{background:var(--gold);color:#111;border:0;border-radius:10px;padding:11px 16px;font-weight:bold}
+.empty{padding:25px;text-align:center;color:#999}
+#sentinel{height:40px;text-align:center;color:#999;padding:10px}
+.bottom{position:fixed;bottom:0;left:0;right:0;height:76px;padding-bottom:env(safe-area-inset-bottom);background:#080808;border-top:1px solid #554411;z-index:30;display:flex;justify-content:space-around;align-items:center}
+.nav{flex:1;border:0;background:none;color:#888;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px}
+.nav span{font-size:25px}
+.nav.active{color:var(--gold)}
+.player-dialog{width:min(96%,850px);max-height:92vh;overflow:auto;background:#111;color:white;border:1px solid #665019;border-radius:14px}
+.player-dialog::backdrop{background:#000e}
+.player-head{display:flex;align-items:center;justify-content:space-between}
+.player-head button{background:none;color:white;border:0;font-size:27px}
+.player-frame{width:100%;aspect-ratio:16/9;background:#000;border:0}
+.player-details{padding:12px}
+.player-details p{color:#aaa}
+.player-controls{display:flex;gap:8px;flex-wrap:wrap}
+.player-controls button{background:#292929;color:white;border:0;padding:10px;border-radius:9px}
+.short-screen{height:calc(100dvh - 185px);min-height:400px;max-width:500px;margin:auto;position:relative;background:#111;border-radius:12px;overflow:hidden}
+.short-screen iframe,.short-screen video{width:100%;height:100%;border:0;object-fit:contain;background:#000}
+.short-overlay{position:absolute;bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;text-shadow:0 2px 5px #000;pointer-events:none}
+.short-overlay button{pointer-events:auto;background:#222c;color:white;border:0;border-radius:30px;padding:10px}
+.short-next{display:flex;justify-content:center;gap:12px;margin:12px}
+.panel{background:#151515;border:1px solid #333;border-radius:15px;padding:16px;margin:14px 0}
+.profile{display:flex;align-items:center;gap:14px}
+.avatar{width:65px;height:65px;border-radius:50%;background:var(--gold);color:#111;display:grid;place-items:center;font-size:27px;font-weight:bold}
+.field{display:block;margin:12px 0;color:#ccc}
+.field input,.field textarea{display:block;width:100%;padding:12px;margin-top:7px;background:#222;color:white;border:1px solid #444;border-radius:9px}
+.wide{width:100%;padding:15px;margin:5px 0;background:#1b1b1b;color:white;border:1px solid #333;border-radius:10px;text-align:left}
+.music-hero{padding:20px;border-radius:16px;background:linear-gradient(140deg,#6e5010,#241d0b,#111);margin:10px 0}
+.music-cover{width:min(75vw,270px);aspect-ratio:1;margin:20px auto;border-radius:15px;background:linear-gradient(135deg,#b58b24,#302309,#111);display:grid;place-items:center;font-size:75px}
+.music-player{text-align:center}
+.music-player h2{margin-bottom:5px}
+.music-player p{color:#aaa}
+.music-player audio{width:100%}
+.music-buttons{display:flex;justify-content:center;gap:20px;margin:15px}
+.music-buttons button{height:48px;width:48px;border:0;border-radius:50%;background:#333;color:white;font-size:20px}
+.music-buttons .main-play{background:var(--gold);color:#111}
+.song-row{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid #292929}
+.song-row button{background:none;color:white;border:0;text-align:left;flex:1}
+.song-row small{display:block;color:#999;margin-top:4px}
+.chips{display:flex;gap:9px;overflow-x:auto;margin:12px 0}
+.chip{background:#242424;color:white;border:1px solid #444;border-radius:25px;padding:10px 15px;white-space:nowrap}
+#toast{display:none;position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#333;padding:11px 17px;border-radius:20px;z-index:80}
+@media(min-width:700px){.feed{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
-<header><b class="z">Z</b><input id="q" type="search" placeholder="Search"><button id="go">🔍</button></header>
-<div id="chips" class="row"></div>
-<main id="feed"></main><div id="end" class="pad"></div>
-<nav></nav>
-<div id="watch"></div>
-<script>
-const API='https://zunorotv.vercel.app/api/youtube/search';
-const $=s=>document.querySelector(s);
-const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}};
-const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-const esc=s=>String(s||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-let lang=localStorage.getItem('lang')||'hi',tab='home',query='',round=0,busy=false,seen=new Set,run=0;
-const more=['','new','latest','best','popular','trending'];
 
-async function search(q){
-  const c=new AbortController,t=setTimeout(()=>c.abort(),15000);
-  try{
-    const r=await fetch(API+'?q='+encodeURIComponent(q)+'&query='+encodeURIComponent(q)+'&maxResults=12',{signal:c.signal});
-    if(!r.ok)throw Error('Server error '+r.status);
-    const d=await r.json();
-    return (d.items||d.results||d.videos||d.data||(Array.isArray(d)?d:[])).map(v=>{
-      const s=v.snippet||v,id=v.id?.videoId||v.videoId||v.id;
-      return{id:typeof id==='string'?id:'',title:s.title,channel:s.channelTitle||s.channel?.name||s.channel||''};
-    }).filter(v=>/^[\w-]{11}$/.test(v.id));
-  }finally{clearTimeout(t)}
-}
-const src=(id,x='')=>'https://www.youtube.com/embed/'+id+'?playsinline=1&enablejsapi=1&rel=0'+x;
+<header class="header">
+ <div class="top">
+  <div class="logo">ZUNORO</div>
+  <div class="search">
+   <span>⌕</span>
+   <input id="searchInput" placeholder="Search..." type="search">
+  </div>
+  <button class="icon" id="chatButton" aria-label="Chat">▢</button>
+  <button class="icon" id="bell" aria-label="Notifications">♧</button>
+ </div>
+ <nav class="categories" id="categories">
+  <button class="cat active" data-category="All">All</button>
+  <button class="cat" data-category="Movies">Movies</button>
+  <button class="cat" data-category="Web Series">Web Series</button>
+  <button class="cat" data-category="Drama">Dramas</button>
+  <button class="cat" data-category="Anime">Anime</button>
+  <button class="cat" data-category="Music">Music</button>
+ </nav>
+</header>
 
-function card(v,box){
-  const d=document.createElement('div');d.className='card';
-  d.innerHTML=`<img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg"><p>${esc(v.title)}<br><small>${esc(v.channel)}</small></p>`;
-  d.onclick=()=>watch(v);box.append(d);
-}
-const io=new IntersectionObserver(es=>es.forEach(e=>{
-  const el=e.target,f=el.querySelector('iframe');
-  if(e.intersectionRatio>.7&&!f)el.insertAdjacentHTML('afterbegin',`<iframe allow="autoplay" src="${src(el.dataset.id,'&autoplay=1&controls=0')}"></iframe>`);
-  else if(e.intersectionRatio<=.7&&f)f.remove();
-}),{threshold:[0,.7,1]});
-function short(v){
-  const d=document.createElement('section');d.className='short';d.dataset.id=v.id;
-  d.innerHTML=`<div>${esc(v.title)}</div>`;
-  let paused=false;
-  d.onclick=()=>{paused=!paused;d.querySelector('iframe')?.contentWindow.postMessage(JSON.stringify({event:'command',func:paused?'pauseVideo':'playVideo'}),'*')};
-  $('#feed').append(d);io.observe(d);
-}
+<main>
+<section class="screen active" id="homeScreen">
+ <div class="heading"><div><small>TRENDING</small><h2>Trending Now 🔥</h2></div></div>
+ <div class="horizontal" id="trending"></div>
 
-async function next(){
-  if(busy||tab==='account')return;busy=true;const my=run;
-  $('#end').textContent='Loading…';
-  try{
-    const l=lang==='hi'?'hindi':'english';
-    const list=await search(`${query} ${l} ${more[round%more.length]}`);
-    if(my!==run)return;
-    const fresh=list.filter(v=>!seen.has(v.id));
-    fresh.forEach(v=>{seen.add(v.id);tab==='shorts'?short(v):card(v,$('#feed'))});
-    round++;
-    $('#end').textContent=fresh.length?'':'Aur result nahi mile';
-  }catch(e){
-    if(my===run)$('#end').innerHTML=esc(e.message)+' <button onclick="next()">Retry</button>';
-  }finally{if(my===run)busy=false}
-}
+ <div class="heading"><h2>Continue Watching</h2></div>
+ <div class="horizontal" id="continueWatching"></div>
 
-function start(q){
-  run++;busy=false;query=q;round=0;seen=new Set;io.disconnect();
-  $('#feed').innerHTML='';$('#feed').className=tab==='shorts'?'shorts':'';
-  $('#end').textContent='';
-  const ch=[...new Set(load('history').map(v=>v.channel).filter(Boolean))].slice(0,12);
-  $('#chips').innerHTML='';
-  if(tab==='home')ch.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>start(n);$('#chips').append(b)});
-  if(tab==='account')return account();
-  next();
-}
+ <div class="heading"><div><small>DISCOVER SOMETHING NEW</small><h2>Recommended For You</h2></div></div>
+ <div class="feed" id="homeFeed"></div>
 
-function account(){
-  $('#feed').innerHTML=`<div class="pad"><p>Language <select id="lang"><option value="hi">हिन्दी</option><option value="en">English</option></select></p><h3>Liked</h3><div id="liked"></div><h3>History</h3><div id="hist"></div></div>`;
-  $('#lang').value=lang;
-  $('#lang').onchange=e=>{lang=e.target.value;localStorage.setItem('lang',lang)};
-  load('liked').forEach(v=>card(v,$('#liked')));
-  load('history').forEach(v=>card(v,$('#hist')));
-}
+ <div id="sentinel">Loading more videos...</div>
+</section>
 
-function watch(v){
-  if(!$('#watch').style.display||$('#watch').style.display==='none')history.pushState(1,'');
-  save('history',[v,...load('history').filter(x=>x.id!==v.id)].slice(0,30));
-  const w=$('#watch'),liked=load('liked').some(x=>x.id===v.id);
-  w.style.display='block';w.className='';w.scrollTop=0;
-  w.innerHTML=`<iframe allow="autoplay;encrypted-media;fullscreen" src="${src(v.id,'&autoplay=1&fs=0')}"></iframe>
-  <button id="exit">✕</button><p class="pad">${esc(v.title)}<br><small>${esc(v.channel)}</small></p>
-  <div class="row"><button id="like">${liked?'❤️ Liked':'🤍 Like'}</button><button id="full">⛶ Fullscreen</button><button id="back">← Back</button></div>
-  <div class="row"><input id="ct" placeholder="Comment (sirf is phone par)"><button id="add">Send</button></div>
-  <div id="cm" class="pad"></div><div id="rel"></div><button id="mr" class="pad">Aur videos</button>`;
-  const key='c_'+v.id,draw=()=>$('#cm').innerHTML=load(key).map(c=>'<p>'+esc(c)+'</p>').join('');
-  draw();
-  $('#add').onclick=()=>{const t=$('#ct').value.trim();if(t){save(key,[...load(key),t]);$('#ct').value='';draw()}};
-  $('#like').onclick=()=>{const l=load('liked'),has=l.some(x=>x.id===v.id);save('liked',has?l.filter(x=>x.id!==v.id):[v,...l]);$('#like').textContent=has?'🤍 Like':'❤️ Liked'};
-  $('#full').onclick=()=>w.classList.add('full');
-  $('#exit').onclick=()=>w.classList.remove('full');
-  $('#back').onclick=()=>history.back();
-  let n=0;const ids=new Set([v.id]);
-  const rel=async()=>{
-    const box=$('#rel');
-    try{(await search(v.title+' '+more[n++%more.length])).forEach(x=>{if(!ids.has(x.id)){ids.add(x.id);card(x,box)}})}catch(e){}
-  };
-  $('#mr').onclick=rel;rel();
-}
-onpopstate=()=>{const w=$('#watch');w.style.display='none';w.innerHTML=''};
+<section class="screen" id="shortsScreen">
+ <div class="heading"><h2>Shorts</h2><small>SWIPE TO WATCH</small></div>
+ <div id="shortsFeed"></div>
+ <div class="short-next">
+  <button class="small-btn" id="previousShort">↑ Previous</button>
+  <button class="small-btn" id="nextShort">Next ↓</button>
+ </div>
+</section>
 
-[['home','🏠 Home',''],['shorts','⚡ Shorts','#shorts'],['songs','🎵 Songs','songs'],['account','👤 Account','']].forEach(([id,name,q])=>{
-  const b=document.createElement('button');b.textContent=name;
-  b.onclick=()=>{tab=id;document.querySelectorAll('nav button').forEach(x=>x.className=x===b?'on':'');scrollTo(0,0);start(q)};
-  $('nav').append(b);
-});
-$('#go').onclick=()=>{const q=$('#q').value.trim();if(q){tab='home';start(q)}};
-$('#q').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
-new IntersectionObserver(e=>{if(e[0].isIntersecting&&seen.size)next()}).observe($('#end'));
-$('#feed').addEventListener('scroll',e=>{const f=e.target;if(f.scrollHeight-f.scrollTop<f.clientHeight*3)next()});
-$('nav button').click();
-</script>
+<section class="screen" id="accountScreen">
+ <div class="heading"><h2>Your Account</h2></div>
+ <div class="panel profile">
+  <div class="avatar" id="avatar">Z</div>
+  <div><h2 id="displayName">ZUNORO User</h2><p id="displayBio">Welcome to ZUNORO</p></div>
+ </div>
+ <div class="panel">
+  <h3>Edit Profile</h3>
+  <label class="field">Name<input id="nameInput" maxlength="40"></label>
+  <label class="field">About<textarea id="bioInput" maxlength="160"></textarea></label>
+  <button class="gold-btn" id="saveProfile">Save Profile</button>
+ </div>
+ <button class="wide" data-open="downloads">My Downloads →</button>
+ <button class="wide" data-open="history">Watch History →</button>
+ <button class="wide" data-open="liked">Liked Videos →</button>
+ <button class="wide" data-open="saved">Saved Videos →</button>
+</section>
+
+<section class="screen" id="downloadsScreen">
+ <div class="heading"><h2>Downloads</h2></div>
+ <div class="feed" id="downloadsFeed"></div>
+</section>
+
+<section class="screen" id="songsScreen">
+ <div class="music-hero"><small>ZUNORO MUSIC</small><h1>Your Soundtrack</h1><p>Music for every mood.</p></div>
+ <div class="chips">
+  <button class="chip" data-mood="All">All</button>
+  <button class="chip" data-mood="Favorites">Favorites</button>
+  <button class="chip" data-mood="Recently Added">Recently Added</button>
+ </div>
+ <div class="panel music-player">
+  <div class="music-cover">♫</div>
+  <h2 id="songTitle">Choose a song</h2>
+  <p id="songArtist">Your Music Library</p>
+  <audio id="audioPlayer" controls></audio>
+  <div class="music-buttons">
+   <button id="prevSong">⏮</button>
+   <button class="main-play" id="playSong">▶</button>
+   <button id="nextSong">⏭</button>
+  </div>
+ </div>
+ <div class="panel">
+  <h3>Your Library</h3>
+  <label class="wide" for="songFiles">＋ Add songs from device</label>
+  <input id="songFiles" type="file" accept="audio/*" multiple hidden>
+  <div id="songList"></div>
+ </div>
+ <div class="panel">
+  <h3>Playlists</h3>
+  <p class="empty">Create playlists by adding your own music files.</p>
+ </div>
+</section>
+
+<section class="screen" id="historyScreen"><div class="heading"><h2>Watch History</h2></div><div class="feed" id="historyFeed"></div></section>
+<section class="screen" id="likedScreen"><div class="heading"><h2>Liked Videos</h2></div><div class="feed" id="likedFeed"></div></section>
+<section class="screen" id="savedScreen"><div class="heading"><h2>Saved Videos</h2></div><div class="feed" id="savedFeed"></div></section>
+</main>
+
+<nav class="bottom">
+ <button class="nav active" data-screen="homeScreen"><span>⌂</span>Home</button>
+ <button class="nav" data-screen="shortsScreen"><span>▣</span>Shorts</button>
+ <button class="nav" data-screen="accountScreen"><span>◉</span>Account</button>
+ <button class="nav" data-screen="downloadsScreen"><span>⇩</span>Downloads</button>
+ <button class="nav" data-screen="songsScreen"><span>♫</span>Songs</button>
+</nav>
+
+<dialog id="videoDialog" class="player-dialog">
+ <div class="player-head"><h3 id="playerTitle">Video</h3><button id="closePlayer">×</button></div>
+ <iframe id="youtubePlayer" class="player-frame" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+ <div class="player-details">
+  <p id="playerDescription"></p>
+  <div class="player-controls">
+   <button id="likeVideo">♡ Like</button>
+   <button id="saveVideo">☆ Save</button>
+   <button id="shareVideo">↗ Share</button>
+   <button id="downloadVideo">⇩ Download</button>
+  </div>
+  <p>Playback speed and quality settings are available in the YouTube player when supported by the video.</p>
+ </div>
+</dialog>
+
+<div id="toast"></div>
+<script src="app.js"></script>
 </body>
 </html>
