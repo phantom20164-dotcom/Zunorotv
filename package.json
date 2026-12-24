@@ -1,13 +1,25 @@
 
 {
-  "name": "zunoro-video-api",
-  "version": "2.0.0",
+  "name": "zunoro-tv",
+  "version": "3.0.0",
   "private": true,
-  "description": "ZUNORO TV YouTube Video Search Server",
+  "description": "ZUNORO TV Android Entertainment Platform",
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   },
   "scripts": {
-    "check": "node --check api/youtube/search.js"
+    "build:web": "node build-web.js",
+    "android:add": "npx cap add android",
+    "android:sync": "npx cap sync android",
+    "android:build": "cd android && gradle assembleDebug",
+    "check": "node --check build-web.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/assets": "^3.0.5"
   }
 }
