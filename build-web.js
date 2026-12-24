@@ -1,3 +1,4 @@
+
 const fs = require('fs');
 const path = require('path');
 
@@ -31,26 +32,36 @@ for (const file of files) {
     const source = path.join(__dirname, file);
 
     if (fs.existsSync(source)) {
-        fs.copyFileSync(
-            source,
-            path.join(out, file)
-        );
+        fs.copyFileSync(source, path.join(out, file));
     } else {
         console.warn('Missing file:', file);
     }
 }
 
 const indexPath = path.join(out, 'index.html');
-
 let html = fs.readFileSync(indexPath, 'utf8');
+
+// Firebase authentication uses ES modules.
+const moduleScripts = [
+    'auth.js'
+];
+
+let tags = '';
+
+for (const file of moduleScripts) {
+    if (
+        fs.existsSync(path.join(out, file)) &&
+        !html.includes(`src="${file}"`)
+    ) {
+        tags += `<script type="module" src="${file}"></script>\n`;
+    }
+}
 
 const scripts = [
     'social-studio.js',
     'upload-manager.js',
     'social-studio-launcher.js'
 ];
-
-let tags = '';
 
 for (const file of scripts) {
     if (
