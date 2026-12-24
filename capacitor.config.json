@@ -1,11 +1,8 @@
-
 {
   "appId": "com.zunoro.app",
   "appName": "ZUNORO",
   "webDir": "www",
   "server": {
-    "url": "https://zunorotv-cyw604w2s-phantom20164-dotcom.vercel.app/",
-    "androidScheme": "https",
-    "cleartext": false
+    "androidScheme": "https"
   }
 }
