@@ -1,21 +1,13 @@
+
 name: Build ZUNORO Android APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
     paths:
-      - 'index.html'
-      - 'config.js'
-      - 'manifest.webmanifest'
-      - 'sw.js'
-      - 'capacitor.config.json'
-      - 'build-web.js'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'social-studio.js'
-      - 'social-studio-launcher.js'
-      - 'upload-manager.js'
+      - '**'
       - '.github/workflows/build-apk.yml'
 
 permissions:
@@ -29,7 +21,7 @@ jobs:
   apk:
     name: Build ZUNORO debug APK
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
 
     steps:
       - name: Checkout source
@@ -39,8 +31,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
-          cache-dependency-path: package-lock.json
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
@@ -49,15 +39,11 @@ jobs:
           java-version: '21'
 
       - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install --no-audit --no-fund
-          fi
+        run: npm install --no-audit --no-fund
 
       - name: Validate Capacitor configuration
-        run: node -e "const c=require('./capacitor.config.json'); if(c.appId!=='com.zunoro.app'||c.webDir!=='www') process.exit(1); console.log('Capacitor configuration OK')"
+        run: |
+          node -e "const c=require('./capacitor.config.json'); if(c.appId!=='com.zunoro.app'||c.webDir!=='www') process.exit(1); console.log('Capacitor configuration OK')"
 
       - name: Build web assets
         run: npm run build:web
@@ -66,22 +52,20 @@ jobs:
         run: |
           test -s www/index.html
           test -s www/manifest.webmanifest
-          echo 'Web assets verified'
+          echo "Web assets verified"
 
       - name: Generate Android project
         run: npx cap add android
 
-      - name: Generate app icons and splash screen
+      - name: Generate app icons
         run: |
           mkdir -p assets
           for file in icon-only.png icon-foreground.png icon-background.png splash.png splash-dark.png; do
-            if [ -s "$file" ]; then cp "$file" assets/; fi
+            if [ -s "$file" ]; then
+              cp "$file" assets/
+            fi
           done
-          if [ -s assets/icon-only.png ] && [ -s assets/icon-foreground.png ] && [ -s assets/icon-background.png ]; then
-            npx capacitor-assets generate --android
-          else
-            echo 'Using default app icons.'
-          fi
+          npx capacitor-assets generate --android
 
       - name: Sync Capacitor Android project
         run: npx cap sync android
@@ -93,7 +77,9 @@ jobs:
           ./gradlew --no-daemon assembleDebug
 
       - name: Verify APK output
-        run: test -s android/app/build/outputs/apk/debug/app-debug.apk
+        run: |
+          test -s android/app/build/outputs/apk/debug/app-debug.apk
+          echo "APK successfully generated"
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
