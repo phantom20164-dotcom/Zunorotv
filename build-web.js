@@ -16,7 +16,6 @@ fs.mkdirSync(out, {
 const files = [
     'index.html',
     'config.js',
-    'auth.js',
     'manifest.webmanifest',
     'sw.js',
     'robots.txt',
@@ -42,9 +41,7 @@ const indexPath = path.join(out, 'index.html');
 let html = fs.readFileSync(indexPath, 'utf8');
 
 // Firebase authentication uses ES modules.
-const moduleScripts = [
-    'auth.js'
-];
+const moduleScripts = [];
 
 let tags = '';
 
