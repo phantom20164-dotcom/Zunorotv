@@ -1,5 +1,13 @@
+
 {
   "name": "zunoro-video-api",
-  "version": "1.0.0",
-  "private": true
+  "version": "2.0.0",
+  "private": true,
+  "description": "ZUNORO TV YouTube Video Search Server",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "check": "node --check api/youtube/search.js"
+  }
 }
