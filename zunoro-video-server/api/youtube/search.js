@@ -1,159 +1,229 @@
-// ZUNORO TV - YouTube Search API for Vercel
+// ZUNORO TV - YouTube Video Search API
+// Vercel Serverless Function
 
-function send(res, status, body) {
-  res.status(status);
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
-  return res.json(body);
+const YOUTUBE_API = 'https://www.googleapis.com/youtube/v3';
+
+function response(res, status, data) {
+  res.setHeader(
+    'Content-Type',
+    'application/json; charset=utf-8'
+  );
+
+  res.setHeader('Vary', 'Origin');
+
+  if (status === 200) {
+    res.setHeader(
+      'Cache-Control',
+      'public, s-maxage=60, stale-while-revalidate=300'
+    );
+  } else {
+    res.setHeader('Cache-Control', 'no-store');
+  }
+
+  return res.status(status).json(data);
 }
 
 module.exports = async function handler(req, res) {
   const origin = req.headers.origin || '';
-  const allowed = (process.env.ALLOWED_ORIGINS || '*')
+
+  const allowedOrigins = (
+    process.env.ALLOWED_ORIGINS || '*'
+  )
     .split(',')
-    .map(x => x.trim())
+    .map(value => value.trim())
     .filter(Boolean);
 
-  const permitted = allowed.includes('*') || allowed.includes(origin);
+  const permitted =
+    allowedOrigins.includes('*') ||
+    allowedOrigins.includes(origin);
 
   if (permitted && origin) {
     res.setHeader(
       'Access-Control-Allow-Origin',
-      allowed.includes('*') ? '*' : origin
+      allowedOrigins.includes('*') ? '*' : origin
     );
   }
 
-  res.setHeader('Vary', 'Origin');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader(
+    'Access-Control-Allow-Methods',
+    'GET, OPTIONS'
+  );
+
+  res.setHeader(
+    'Access-Control-Allow-Headers',
+    'Content-Type'
+  );
 
   if (req.method === 'OPTIONS') {
     return res.status(204).end();
   }
 
   if (req.method !== 'GET') {
-    return send(res, 405, { error: 'Method not allowed' });
+    return response(res, 405, {
+      success: false,
+      error: 'Method not allowed'
+    });
   }
 
   if (!permitted) {
-    return send(res, 403, { error: 'Origin not allowed' });
-  }
-
-  const key = process.env.YOUTUBE_API_KEY;
-
-  if (!key) {
-    return send(res, 503, {
-      error: 'Server setup incomplete: YOUTUBE_API_KEY is missing.'
+    return response(res, 403, {
+      success: false,
+      error: 'Origin not allowed'
     });
   }
 
-  const q = String(req.query.q || '').trim();
+  const apiKey = process.env.YOUTUBE_API_KEY;
 
-  if (!q) {
-    return send(res, 400, {
-      error: 'Add a search term using ?q='
+  if (!apiKey) {
+    return response(res, 503, {
+      success: false,
+      error: 'YOUTUBE_API_KEY is not configured.'
     });
   }
 
-  if (q.length > 120) {
-    return send(res, 400, {
-      error: 'Search term is too long.'
+  const query = String(req.query.q || '').trim();
+
+  if (!query) {
+    return response(res, 400, {
+      success: false,
+      error: 'Search query is required.'
     });
   }
+
+  if (query.length > 120) {
+    return response(res, 400, {
+      success: false,
+      error: 'Search query is too long.'
+    });
+  }
+
+  const maxResults = Math.min(
+    25,
+    Math.max(1, Number(req.query.maxResults) || 12)
+  );
 
   try {
-    const params = new URLSearchParams({
-      key,
+    const searchParams = new URLSearchParams({
+      key: apiKey,
       part: 'snippet',
       type: 'video',
-      q,
-      maxResults: String(
-        Math.min(25, Math.max(1, Number(req.query.maxResults) || 12))
-      ),
+      q: query,
+      maxResults: String(maxResults),
       videoEmbeddable: 'true',
       safeSearch: 'moderate'
     });
 
     if (req.query.pageToken) {
-      params.set('pageToken', String(req.query.pageToken));
+      searchParams.set(
+        'pageToken',
+        String(req.query.pageToken)
+      );
     }
 
-    const sr = await fetch(
-      'https://www.googleapis.com/youtube/v3/search?' + params
+    const searchResponse = await fetch(
+      `${YOUTUBE_API}/search?${searchParams}`
     );
 
-    const sd = await sr.json();
+    const searchData = await searchResponse.json();
 
-    if (!sr.ok) {
-      return send(res, sr.status, {
-        error: 'YouTube search failed',
-        details: sd.error?.message || 'API error'
+    if (!searchResponse.ok) {
+      return response(res, searchResponse.status, {
+        success: false,
+        error: 'YouTube search failed.',
+        details:
+          searchData.error?.message || 'YouTube API error'
       });
     }
 
-    const ids = (sd.items || [])
-      .map(x => x.id?.videoId)
+    const videoIds = (searchData.items || [])
+      .map(item => item.id?.videoId)
       .filter(Boolean);
 
-    const stats = {};
+    let videoDetails = {};
 
-    if (ids.length) {
-      const vp = new URLSearchParams({
-        key,
+    if (videoIds.length > 0) {
+      const detailsParams = new URLSearchParams({
+        key: apiKey,
         part: 'statistics,contentDetails,status',
-        id: ids.join(',')
+        id: videoIds.join(',')
       });
 
-      const vr = await fetch(
-        'https://www.googleapis.com/youtube/v3/videos?' + vp
+      const detailsResponse = await fetch(
+        `${YOUTUBE_API}/videos?${detailsParams}`
       );
 
-      const vd = await vr.json();
+      if (detailsResponse.ok) {
+        const detailsData = await detailsResponse.json();
 
-      if (vr.ok) {
-        for (const v of (vd.items || [])) {
-          stats[v.id] = v;
+        for (const video of detailsData.items || []) {
+          videoDetails[video.id] = video;
         }
       }
     }
 
-    const items = (sd.items || []).map(item => {
-      const id = item.id?.videoId;
-      const v = stats[id] || {};
+    const items = (searchData.items || [])
+      .map(item => {
+        const videoId = item.id?.videoId;
 
-      return {
-        platform: 'youtube',
-        videoId: id,
-        title: item.snippet?.title || '',
-        channelTitle: item.snippet?.channelTitle || '',
-        publishedAt: item.snippet?.publishedAt || '',
-        description: item.snippet?.description || '',
-        thumbnail:
-          item.snippet?.thumbnails?.high?.url ||
-          item.snippet?.thumbnails?.medium?.url ||
-          '',
-        views: v.statistics?.viewCount ?? null,
-        likes: v.statistics?.likeCount ?? null,
-        comments: v.statistics?.commentCount ?? null,
-        duration: v.contentDetails?.duration || null,
-        embeddable: v.status?.embeddable ?? true,
-        embedUrl: id
-          ? `https://www.youtube.com/embed/${encodeURIComponent(id)}`
-          : null,
-        sourceUrl: id
-          ? `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`
-          : null
-      };
-    });
+        if (!videoId) return null;
 
-    return send(res, 200, {
+        const details = videoDetails[videoId] || {};
+        const snippet = item.snippet || {};
+
+        return {
+          platform: 'youtube',
+
+          videoId,
+
+          title: snippet.title || '',
+
+          channelTitle: snippet.channelTitle || '',
+
+          description: snippet.description || '',
+
+          publishedAt: snippet.publishedAt || '',
+
+          thumbnail:
+            snippet.thumbnails?.high?.url ||
+            snippet.thumbnails?.medium?.url ||
+            snippet.thumbnails?.default?.url ||
+            '',
+
+          views: details.statistics?.viewCount ?? null,
+
+          likes: details.statistics?.likeCount ?? null,
+
+          comments: details.statistics?.commentCount ?? null,
+
+          duration:
+            details.contentDetails?.duration || null,
+
+          embeddable:
+            details.status?.embeddable ?? true,
+
+          embedUrl:
+            `https://www.youtube.com/embed/${encodeURIComponent(videoId)}`,
+
+          sourceUrl:
+            `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`
+        };
+      })
+      .filter(Boolean);
+
+    return response(res, 200, {
+      success: true,
+      platform: 'youtube',
+      query,
       items,
-      nextPageToken: sd.nextPageToken || null,
-      totalResults: sd.pageInfo?.totalResults ?? null
+      nextPageToken:
+        searchData.nextPageToken || null,
+      totalResults:
+        searchData.pageInfo?.totalResults ?? 0
     });
 
-  } catch (e) {
-    return send(res, 500, {
+  } catch (error) {
+    return response(res, 500, {
+      success: false,
       error: 'Server error while contacting YouTube.'
     });
   }
