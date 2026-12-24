@@ -1,61 +1,72 @@
-const fs = require("fs");
-const path = require("path");
+const fs = require('fs');
+const path = require('path');
 
-const out = "www";
+const out = path.join(__dirname, 'www');
 
 fs.rmSync(out, {
-  recursive: true,
-  force: true
+    recursive: true,
+    force: true
 });
 
 fs.mkdirSync(out, {
-  recursive: true
+    recursive: true
 });
 
 const files = [
-  "index.html",
-  "config.js",
-  "auth.js",
-  "manifest.webmanifest",
-  "sw.js",
-  "robots.txt",
-  "icon-192.png",
-  "icon-512.png",
-  "icon-maskable-512.png",
-  "social-studio.js",
-  "social-studio-launcher.js"
+    'index.html',
+    'config.js',
+    'auth.js',
+    'manifest.webmanifest',
+    'sw.js',
+    'robots.txt',
+    'icon-192.png',
+    'icon-512.png',
+    'icon-maskable-512.png',
+    'social-studio.js',
+    'social-studio-launcher.js',
+    'upload-manager.js'
 ];
 
 for (const file of files) {
-  if (!fs.existsSync(file)) {
-    throw new Error("Missing file: " + file);
-  }
+    const source = path.join(__dirname, file);
 
-  fs.copyFileSync(
-    file,
-    path.join(out, file)
-  );
+    if (fs.existsSync(source)) {
+        fs.copyFileSync(
+            source,
+            path.join(out, file)
+        );
+    } else {
+        console.warn('Missing file:', file);
+    }
 }
 
-const indexPath = path.join(out, "index.html");
+const indexPath = path.join(out, 'index.html');
 
-let html = fs.readFileSync(indexPath, "utf8");
+let html = fs.readFileSync(indexPath, 'utf8');
 
-const scripts = `
-<script src="./social-studio.js"></script>
-<script src="./social-studio-launcher.js"></script>
-`;
+const scripts = [
+    'social-studio.js',
+    'upload-manager.js',
+    'social-studio-launcher.js'
+];
 
-if (html.includes("</body>")) {
-  html = html.replace(
-    "</body>",
-    scripts + "\n</body>"
-  );
+let tags = '';
+
+for (const file of scripts) {
+    if (
+        fs.existsSync(path.join(out, file)) &&
+        !html.includes(`src="${file}"`)
+    ) {
+        tags += `<script src="${file}"></script>\n`;
+    }
+}
+
+if (/<\/body>/i.test(html)) {
+    html = html.replace(/<\/body>/i, tags + '</body>');
 } else {
-  html += "\n" + scripts;
+    html += '\n' + tags;
 }
 
-fs.writeFileSync(indexPath, html, "utf8");
+fs.writeFileSync(indexPath, html, 'utf8');
 
-console.log("ZUNORO Web Build Ready");
-console.log("Social Studio Connected");
+console.log('ZUNORO TV: www ready');
